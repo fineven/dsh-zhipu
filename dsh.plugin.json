@@ -1,7 +1,7 @@
 {
   "name": "dsh-zhipu",
   "description": "Zhipu BigModel search + reader + vision (GLM-4.6V) for the DeepSeek Harness, one ZAI_API_KEY",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entry": {
     "name": "dsh-zhipu",
     "inject": ["web", "tools", "systemPrompt"]

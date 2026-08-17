@@ -33,7 +33,23 @@ bundle 自带接线（本包 `cordis.patch.yml`）：选定两个 web 提供方�
 **前置**：`~/.dsh/.env` 里有 `ZAI_API_KEY=<你的key>`（GLM Coding Plan 的 key，与
 Models 页 `zai-coding-cn` 同一把即可）。
 
-headless/其他 profile 同理（`--profile <name>`）。
+**贴图/拖放图片必做**：在 `~/.dsh/settings.yaml` 的聊天模型条目上声明图片输入模态
+（api-proxy 在消息入队前按此校验，不声明会被"当前模型不支持图片"拦下，钩子无机会
+介入）：
+
+```yaml
+llm-pi-ai:
+  providers:
+    zai-coding-cn:
+      models:
+        - id: glm-5.3          # 你的默认聊天模型
+          input: [text, image] # ← 加这一行（其余字段保留）
+```
+
+该声明的含义是"图片可进入对话流水线"——真正送进模型前由贴图钩子转成文字描述。
+**勿**把这些模型加进插件的 `passthroughModels`（它们的 API 不收裸图）。
+
+headless/其他 profile 同理（`--profile <name>`；headless 无拖放入口，声明可省）。
 
 ## 配置（可选，经用户 patch 层覆盖）
 
@@ -46,6 +62,7 @@ headless/其他 profile 同理（`--profile <name>`）。
     # model: glm-4.6v          # 视觉模型
     # enableTool: false        # 去掉 vision_analyze 工具
     # enablePreStep: false     # 关闭贴图钩子（不外发贴图）
+    # passthroughModels: []    # 原生吃图的聊天模型 id 列表；命中才跳过描述直通裸图
     # maxResponseChars: 10485760
 ```
 
@@ -83,6 +100,11 @@ headless/其他 profile 同理（`--profile <name>`）。
   429 code 1113（错误信息里带此提示）。
 - 贴图替换的持久化语义：替换版（带 attachmentId 前缀）是会话日志唯一事实；描述
   失败时保留原 image 块（诚实失败）。
+- 直通判定是**显式配置**（`passthroughModels`），不读模型元数据——settings 声明
+  `input: [text, image]` 之后元数据已不能反映"API 是否原生吃图"。
+- 声明 `input: [text, image]` 后 `read_image` 工具对文本模型也会亮起：其返回的裸图
+  进历史会因服务端拒收而报错（与不声明时 pi-ai 客户端拒绝同级的失败）；让模型用
+  `vision_analyze` 处理图片文件更稳。
 - 恢复含图旧会话：历史 image 块不经钩子，纯文本模型会报错（用 vision_analyze 按
   attachmentId 分析）。
 
