@@ -1,0 +1,27 @@
+# dsh-zhipu bundle layer: turnkey wiring for any profile that lists this
+# package in its dsh.profile.bundles. Applies AFTER base bundles and BEFORE
+# the user's cordis.patch.yml, so a user layer can still override any row.
+#
+# - selects both Zhipu providers on the web seam (web_search / web_fetch)
+# - re-enables the built-in web_fetch tool (fetch: true) with 60s budgets
+#   (MCP = two round-trips + server-side rendering; the 30s default is tight)
+# - inserts the plugin row itself
+#
+# Rollback to DeepSeek search from a user patch: set web.searchProvider back
+# to deepseek-official and drop fetchProvider (see README).
+- id: web
+  config:
+    searchProvider: zhipu-prime
+    fetchProvider: zhipu-reader
+
+- id: tool-web
+  config:
+    fetch: true
+    searchTimeoutMs: 60000
+    fetchTimeoutMs: 60000
+
+- insert:
+    - id: zhipu
+      name: dsh-zhipu
+      config:
+        apiKeyEnv: ZAI_API_KEY
