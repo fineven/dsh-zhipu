@@ -2,9 +2,22 @@
   "name": "dsh-zhipu",
   "version": "1.0.0",
   "description": "Zhipu BigModel capabilities for the DeepSeek Harness in one plugin: web_search_prime search provider, webReader fetch provider (server-side rendered), and GLM-4.6V vision (vision_analyze tool + pasted-image pre-step hook), all behind one ZAI_API_KEY",
+  "author": "fineven",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fineven/dsh-zhipu.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fineven/dsh-zhipu/issues"
+  },
+  "homepage": "https://github.com/fineven/dsh-zhipu#readme",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
